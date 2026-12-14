@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create case · ForensiScan{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <p class="eyebrow">New investigation</p><h1>Create case</h1>
+  <p>ForensiScan reads evidence files only. It does not modify source evidence.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Examiner name <input name="examiner_name" required maxlength="120" autocomplete="name"></label>
+    <label>Case description <textarea name="description" rows="4" required maxlength="2000"></textarea></label>
+    <label>Evidence folder path <input name="evidence_path" required maxlength="2048" placeholder="C:\Evidence\Case-01"></label>
+    <div class="actions"><a class="button secondary" href="{{ url_for('dashboard') }}">Cancel</a><button class="button primary">Create case</button></div>
+  </form>
+</section>
+{% endblock %}

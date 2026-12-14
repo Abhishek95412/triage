@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ForensiScan{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Evidence workspace</p><h1>Cases</h1></div>
+  <a class="button primary" href="{{ url_for('new_case') }}">Create case</a>
+</div>
+<section class="summary-grid">
+  <article class="stat"><strong>{{ cases|length }}</strong><span>Cases</span></article>
+  {% for item in counts %}<article class="stat"><strong>{{ item.count }}</strong><span>{{ item.category|title }} files</span></article>{% endfor %}
+</section>
+<section class="panel">
+  <h2>Case register</h2>
+  {% if cases %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Case</th><th>Examiner</th><th>Created</th><th>Findings</th><th>To review</th><th></th></tr></thead>
+    <tbody>{% for case in cases %}
+    <tr>
+      <td><strong>{{ case.id }}</strong><br><span class="muted">{{ case.description }}</span></td>
+      <td>{{ case.examiner_name }}</td><td>{{ case.created_at }}</td>
+      <td>{{ case.finding_count or 0 }}</td><td>{{ case.needs_review_count or 0 }}</td>
+      <td><a href="{{ url_for('case_findings', case_id=case.id) }}">Open</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">No cases yet. Create a case to begin a read-only folder scan.</p>{% endif %}
+</section>
+{% endblock %}

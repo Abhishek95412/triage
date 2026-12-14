@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Case findings · ForensiScan{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">← Cases</a></p>
+<div class="page-heading">
+  <div><p class="eyebrow">Case {{ case.id }}</p><h1>{{ case.description }}</h1><p class="muted">{{ case.examiner_name }} · {{ case.evidence_path }}</p></div>
+  <div class="actions">
+    {% if scan and scan.status == 'complete' %}
+      <a class="button secondary" href="{{ url_for('export_csv', case_id=case.id) }}">Export CSV</a>
+      <a class="button secondary" href="{{ url_for('export_pdf', case_id=case.id) }}">Export PDF</a>
+    {% endif %}
+    <form method="post" action="{{ url_for('scan_case', case_id=case.id) }}" class="scan-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Recent window (days)
+        <input type="number" name="recent_days" min="1" max="3650" value="{{ scan_config.recent_days }}" aria-label="Recent modification window in days">
+      </label>
+      <button class="button primary">Run read-only scan</button>
+    </form>
+  </div>
+</div>
+{% if scan %}
+<section class="summary-grid">
+  <article class="stat"><strong>{{ findings|length }}</strong><span>Files inventoried</span></article>
+  <article class="stat"><strong>{{ errors|length }}</strong><span>Read errors</span></article>
+  <article class="stat"><strong>{{ scan.model_version }}</strong><span>Scoring model</span></article>
+</section>
+<section class="panel">
+  <h2>Scan details</h2><p>Started {{ scan.started_at }}{% if scan.ended_at %} · Ended {{ scan.ended_at }}{% endif %}</p>
+  {% if errors %}<details><summary>Read errors ({{ errors|length }})</summary><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></details>{% endif %}
+  {% if categories %}<div class="category-list">{% for category in categories %}<span class="chip">{{ category.category|title }}: {{ category.count }}</span>{% endfor %}</div>{% endif %}
+</section>
+<section class="panel">
+  <div class="page-heading"><h2>Ranked findings</h2><span class="muted">Scores are review priorities, not probabilities.</span></div>
+  <div class="filters">
+    <input id="finding-search" type="search" placeholder="Search name or path">
+    <select id="type-filter"><option value="">All file types</option><option>executable</option><option>archive</option><option>document</option><option>other</option></select>
+    <input id="date-filter" type="date" aria-label="Modified on or after">
+    <input id="folder-filter" type="search" placeholder="Filter by folder">
+  </div>
+  <div class="table-wrap"><table id="findings-table">
+    <thead><tr><th>Priority</th><th>File</th><th>Category</th><th>Modified</th><th>SHA-256</th><th>Scoring reasons</th><th>Examiner review</th></tr></thead>
+    <tbody>{% for item in findings %}
+    <tr data-name="{{ item.name|lower }}" data-path="{{ item.full_path|lower }}" data-category="{{ item.category }}" data-modified="{{ item.modified_at[:10] }}">
+      <td><span class="score">{{ item.score }}</span></td>
+      <td><strong>{{ item.name }}</strong><br><span class="muted">{{ item.full_path }}</span><br><span class="muted">{{ item.size_bytes }} bytes · {{ item.extension or 'no extension' }}</span></td>
+      <td>{{ item.category }}</td><td>{{ item.modified_at }}</td><td class="hash">{{ item.sha256 }}</td>
+      <td><ul class="reasons">{% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></td>
+      <td>
+        <form class="review-form" method="post" action="{{ url_for('review_finding', finding_id=item.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="review_status" aria-label="Review status">
+            <option value="needs_review" {% if item.review_status == 'needs_review' %}selected{% endif %}>Needs review</option>
+            <option value="relevant" {% if item.review_status == 'relevant' %}selected{% endif %}>Relevant</option>
+            <option value="not_relevant" {% if item.review_status == 'not_relevant' %}selected{% endif %}>Not relevant</option>
+          </select>
+          <textarea name="review_notes" maxlength="2000" rows="2" placeholder="Examiner notes">{{ item.review_notes }}</textarea>
+          <button class="button small">Save</button>
+        </form>
+      </td>
+    </tr>{% else %}<tr><td colspan="7" class="empty">No files in this scan.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% else %}<section class="panel"><p>No scan has been run for this case. Scanning is read-only and records unreadable items as errors.</p></section>{% endif %}
+{% endblock %}
