@@ -27,7 +27,7 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   background: var(--canvas);
   color: var(--ink);
   font-size: 14px;
@@ -438,6 +438,17 @@ tbody tr:hover { background: #fbfcfd; }
   .report-hero { gap: 12px; padding: 18px 15px; }
   .report-demo-tag { display: none; }
   .report-hero h2 { font-size: 14px; }
+}
+
+@media (max-width: 380px) {
+  .topbar { gap: 5px; padding-right: 8px; padding-left: 8px; }
+  .breadcrumbs { min-width: 0; flex: 1; overflow: hidden; }
+  .breadcrumbs > span, .crumb-divider { display: none; }
+  .breadcrumbs strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-actions { flex: 0 0 auto; gap: 4px; }
+  .case-picker { width: 88px; max-width: 88px; padding-right: 15px; }
+  .button-new { width: 31px; min-width: 31px; padding: 0; font-size: 0; }
+  .button-new span { font-size: 16px; }
 }
 
 @media print {
